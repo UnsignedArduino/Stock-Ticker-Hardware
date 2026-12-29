@@ -5,7 +5,9 @@
 #
 # KiCad documentation: https://docs.kicad.org/master/id/pcbnew/pcbnew_advanced.html#custom_design_rules
 #
-# Last revision: 2025-01-04
+# Last revision: 2026-12-28 (checked against the JLCPCB page above, 1 oz outer copper)
+#
+# KiCad uses the LAST matching rule, so pad rules must not also match vias.
 
 (rule "Minimum Track Width"
 	(condition "A.Type == 'track'")
@@ -42,36 +44,38 @@
 	(constraint hole_size (min 0.15mm) (max 6.3mm))
 )
 
+# JLCPCB can drill 0.15mm holes in 0.25mm vias, but charges extra for holes
+# below 0.2mm and for 0.2-0.25mm holes in vias under 0.45mm diameter.
 (rule "Minimum Via Hole Size"
 	(condition "A.Type == 'via'")
-	(constraint hole_size (min 0.15mm))
+	(constraint hole_size (min 0.2mm))
 )
 
 (rule "Minimum Via Diameter"
 	(condition "A.Type == 'via'")
-	(constraint via_diameter (min 0.25mm))
+	(constraint via_diameter (min 0.45mm))
 )
 
 (rule "PTH Hole Size"
-	(condition "A.isPlated()")
-	(constraint hole_size (min 0.15mm) (max 6.35mm))
+	(condition "A.Type == 'pad' && A.isPlated()")
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
 )
 
 (rule "NPTH Hole Size"
 	(layer outer)
-	(condition "!A.isPlated()")
-	(constraint hole_size (min 0.5mm))
+	(condition "A.Type == 'pad' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm) (max 6.3mm))
 )
 
 (rule "Castellated Hole Size"
 	(layer outer)
 	(condition "A.Type == 'pad' && A.Fabrication_Property == 'Castellated pad'")
-	(constraint hole_size (min 0.6mm))
+	(constraint hole_size (min 0.5mm))
 )
 
 (rule "Annular Ring Width (PTH)"
 	(layer outer)
-	(condition "A.isPlated()")
+	(condition "A.Type == 'pad' && A.isPlated()")
 	(constraint annular_width (min 0.20mm))
 )
 
@@ -82,15 +86,12 @@
 )
 
 # clearance
-(rule "Hole to Hole Clearance (diff. nets)"
-	(layer outer)
-	(condition "A.Net != B.Net")
+(rule "Pad Hole to Hole Clearance"
 	(constraint hole_to_hole (min 0.45mm))
 )
 
-(rule "Hole to Hole Clearance (same net)"
-	(layer outer)
-	(condition "A.Net == B.Net")
+(rule "Via to Via Hole Clearance"
+	(condition "A.Type == 'via' && B.Type == 'via'")
 	(constraint hole_to_hole (min 0.2mm))
 )
 
@@ -99,19 +100,9 @@
 	(constraint hole_clearance (min 0.2mm))
 )
 
-(rule "Via to Via Clearance (same net)"
-	(condition "A.Type == 'via' && B.Type == A.Type && A.Net == B.Net")
-	(constraint hole_to_hole (min 0.2mm))
-)
-
-(rule "Pad to Pad Clearance (with hole, diff. nets)"
+(rule "Pad to Pad Clearance (diff. nets)"
 	(condition "A.Type == 'pad' && B.Type == A.Type && A.Net != B.Net")
-	(constraint hole_to_hole (min 0.45mm))
-)
-
-(rule "Pad to Pad Clearance (without hole, diff. nets)"
-	(condition "A.Type == 'pad' && B.Type == A.Type && A.Net != B.Net")
-	(constraint clearance (min 0.127mm))
+	(constraint clearance (min 0.15mm))
 )
 
 (rule "NPTH to Track Clearance"
@@ -120,12 +111,12 @@
 )
 
 (rule "PTH to Track Clearance"
-	(condition "A.isPlated() && B.Type == 'track'")
+	(condition "A.Type == 'pad' && A.isPlated() && B.Type == 'track'")
 	(constraint hole_clearance (min 0.28mm))
 )
 
-(rule "Pad to Track Clearance"
-	(condition "A.isPlated() && B.Type == 'track'")
+(rule "Pad or Via to Track Clearance"
+	(condition "(A.Type == 'pad' || A.Type == 'via') && B.Type == 'track'")
 	(constraint clearance (min 0.1mm))
 )
 
@@ -141,6 +132,5 @@
 )
 
 (rule "Blind/Buried Vias (Not Supported)"
-	(condition "A.Type == 'via' && A.Layer != 'outer'")
-	(constraint hole_size (min 0.15mm))
+	(constraint disallow buried_via blind_via micro_via)
 )
