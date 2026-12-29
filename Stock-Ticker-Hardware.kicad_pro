@@ -587,7 +587,7 @@
         "track_width": 0.254,
         "tuning_profile": "",
         "via_diameter": 0.635,
-        "via_drill": 0.2,
+        "via_drill": 0.3,
         "wire_width": 6
       },
       {

@@ -44,11 +44,11 @@
 	(constraint hole_size (min 0.15mm) (max 6.3mm))
 )
 
-# JLCPCB can drill 0.15mm holes in 0.25mm vias, but charges extra for holes
-# below 0.2mm and for 0.2-0.25mm holes in vias under 0.45mm diameter.
+# JLCPCB can drill 0.15mm holes in 0.25mm vias, but its quote form charges a lot
+# extra for via holes below 0.3mm (seen 2026-12-28), whatever the via diameter.
 (rule "Minimum Via Hole Size"
 	(condition "A.Type == 'via'")
-	(constraint hole_size (min 0.2mm))
+	(constraint hole_size (min 0.3mm))
 )
 
 (rule "Minimum Via Diameter"
